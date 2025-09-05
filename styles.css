@@ -33,7 +33,7 @@ body {
   position: relative;
   box-sizing: border-box;
   color: var(--foreground);
-  background: rgb(42, 42, 42);
+  background: var(--surface);
   font-family: var(--font-family);
   font-size: var(--font-size);
   line-height: var(--line-height);
@@ -60,6 +60,10 @@ body {
   box-shadow: 0 0 0 1px purple;
 }
 
+.invisible-scroll {
+  scrollbar-width: none;
+}
+
 /* - ========================
 - Page Element Styling
 - ======================== */
@@ -69,10 +73,36 @@ body {
   height: 100%;
   margin: 0;
   padding: 0;
-  display: block;
+  display: grid;
+  place-items: center;
   overflow: auto;
 }
 
 /* ~ ======================================================
 ~ Project Styling
 ~ ====================================================== */
+
+#grid {
+  width: 480px;
+  height: 480px;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(12, 1fr);
+  gap: 2px;
+}
+
+.grid-cell {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  cursor: pointer;
+  background: var(--surface-weak);
+}
+
+.grid-cell:hover {
+  background: transparent;
+}
