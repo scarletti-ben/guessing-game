@@ -78,31 +78,81 @@ body {
   overflow: auto;
 }
 
+/* - ========================
+- Tag Styling
+- ======================== */
+
+/* img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+} */
+
 /* ~ ======================================================
 ~ Project Styling
 ~ ====================================================== */
 
 #grid {
-  width: 480px;
+  width: 640px;
   height: 480px;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: repeat(12, 1fr);
-  gap: 2px;
+  gap: 4px;
 }
 
-.grid-cell {
+.cell {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  user-select: none;
+  cursor: pointer;
+  border-radius: 12px;
+  background: var(--surface-weak);
+  border: 2px solid red;
+}
+
+.cell:hover {
+  opacity: 0.7;
+}
+
+.card {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--foreground-strong);
+}
+
+/* .picture {
   width: auto;
   height: auto;
   margin: 0;
   padding: 0;
-  user-select: none;
-  cursor: pointer;
-  background: var(--surface-weak);
+  flex: 1;
+  text-align: center;
+} */
+
+.picture {
+  width: 100%;
+  height: auto;
+  flex-grow: 1;
+  flex-shrink: 1;
+  object-fit: cover;
+  min-height: 0;
+  background: var(--accent-weak);
 }
 
-.grid-cell:hover {
-  background: transparent;
+.name {
+  width: auto;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  text-align: center;
 }
