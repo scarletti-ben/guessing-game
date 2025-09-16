@@ -320,7 +320,7 @@ window.addEventListener('load', async () => {
             settings.room = Number(value);
         }
     }
-    window.history.replaceState({}, '', `?room=${settings.room}`);
+    window.history.pushState({}, '', `?room=${settings.room}`);
 
     // Style the grid element according to current settings
     styleGrid(settings.rows, settings.columns);
