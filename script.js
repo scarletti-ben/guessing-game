@@ -2,6 +2,11 @@
 // < Imports
 // < ======================================================
 
+import { 
+    core, 
+    queries
+} from "./modules/globals.js";
+
 import * as tools
     from "./modules/site-tools.js";
 
@@ -13,90 +18,6 @@ import * as firebase
 
 import * as templates
     from "./modules/template-strings.js";
-
-/* ========================================================
-
-Notes
-
-======================================================== */
-
-// < ======================================================
-// < Declarations
-// < ======================================================
-
-/** 
- * Settings object for the site
- */
-const settings = {
-    columns: 6,
-    rows: 3,
-    room: 2,
-    flags: {
-        debugging: false
-    }
-}
-
-// < ======================================================
-// < Queries
-// < ======================================================
-
-/** 
- * Record of pre-queried elements from the DOM
- */
-const queries = {
-
-    /** @type {HTMLDivElement} */
-    page: document.getElementById('page'),
-
-    /** @type {HTMLDivElement} */
-    float: document.getElementById('float'),
-
-    // < ========================
-
-    /** @type {HTMLDivElement} */
-    header: document.getElementById('header'),
-
-    // < ========================
-
-    /** @type {HTMLDivElement} */
-    main: document.getElementById('main'),
-
-    /** @type {HTMLDivElement} */
-    sidebar: document.getElementById('sidebar'),
-
-    /** @type {HTMLDivElement} */
-    sidebarTop: document.querySelector('#sidebar .top'),
-
-    /** @type {HTMLDivElement} */
-    sidebarMiddle: document.querySelector('#sidebar .middle'),
-
-    /** @type {HTMLDivElement} */
-    sidebarBottom: document.querySelector('#sidebar .bottom'),
-
-    /** @type {HTMLDivElement} */
-    messenger: document.getElementById('messenger'),
-
-    /** @type {HTMLDivElement} */
-    messengerMiddle: document.querySelector('#messenger .middle'),
-
-    /** @type {HTMLTextAreaElement} */
-    textarea: document.getElementById('textarea'),
-
-    /** @type {SVGElement} */
-    buttonSend: document.getElementById('button-send'),
-
-    /** @type {HTMLDivElement} */
-    content: document.getElementById('content'),
-
-    /** @type {HTMLDivElement} */
-    grid: document.getElementById('grid'),
-
-    // < ========================
-
-    /** @type {HTMLDivElement} */
-    footer: document.getElementById('footer'),
-
-};
 
 // < ======================================================
 // < Functions
@@ -227,6 +148,19 @@ function addDocumentListeners() {
 
 }
 
+/** 
+ * Process the current URL search parameters and update `core`
+ */
+function processCurrentSearchParameters() {
+    const parameters = new URLSearchParams(window.location.search);
+    for (const [key, value] of parameters) {
+        if (!value) continue;
+        if (key === 'room') {
+            core.settings.room = Number(value);
+        }
+    }
+}
+
 // ! ======================================================
 // ! Experimental
 // ! ======================================================
@@ -274,7 +208,7 @@ async function login() {
 // POSTIT - Clear old message stores
 
 async function messageToDatabase(text, user, database) {
-    const _messagesRef = firebase.ref(database, `messages_${settings.room}`);
+    const _messagesRef = firebase.ref(database, `messages_${core.settings.room}`);
     const newMessageRef = firebase.push(_messagesRef);
     firebase.set(newMessageRef, {
         text,
@@ -312,18 +246,14 @@ window.addEventListener('load', async () => {
     const spritesheet = await tools.fetchSVGElement('./assets/svg/lucide.svg');
     document.body.appendChild(spritesheet);
 
-    // Process URL search parameters
-    const parameters = new URLSearchParams(window.location.search);
-    for (const [parameter, value] of parameters) {
-        console.log(`URL Parameter '${parameter}': ${value}`);
-        if (parameter === 'room') {
-            settings.room = Number(value);
-        }
-    }
-    window.history.pushState({}, '', `?room=${settings.room}`);
+    // Process current URL search parameters and update core
+    processCurrentSearchParameters();
+
+    // Ensure URL matches current room setting
+    window.history.pushState({}, '', `?room=${core.settings.room}`);
 
     // Style the grid element according to current settings
-    styleGrid(settings.rows, settings.columns);
+    styleGrid(core.settings.rows, core.settings.columns);
 
     // Add all relevant event listeners to the document
     addDocumentListeners();
@@ -333,7 +263,6 @@ window.addEventListener('load', async () => {
     const database = firebase.getDatabase(app, firebase.databaseLink);
 
     {
-
         // Read the database stamp
         const stamp = await read(database, 'stamp');
         console.log(`Stamp: ${stamp}`);
@@ -353,7 +282,7 @@ window.addEventListener('load', async () => {
         const seenMessages = new Set();
 
         // Set up WebSocket listener for new messages
-        const _messagesRef = firebase.ref(database, `messages_${settings.room}`);
+        const _messagesRef = firebase.ref(database, `messages_${core.settings.room}`);
         firebase.onValue(_messagesRef, (snapshot) => {
             const messages = snapshot.val();
             if (messages) {
@@ -454,11 +383,11 @@ window.addEventListener('load', async () => {
         console.log(`There are currently ${members.length} members in the array`);
 
         console.warn('shuffling');
-        experimental.seededShuffle(members, settings.room);
+        experimental.seededShuffle(members, core.settings.room);
 
         let i = 0;
-        for (const row of tools.range(settings.rows)) {
-            for (const column of tools.range(settings.columns)) {
+        for (const row of tools.range(core.settings.rows)) {
+            for (const column of tools.range(core.settings.columns)) {
                 const member = members[i++];
                 const cell = createCell(member.thumbnail, row, column, {
                     name: member.surname,
