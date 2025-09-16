@@ -9,26 +9,61 @@
   <title>Guessing Game</title>
 
   <!-- ~ Imports -->
-  <!-- ? Note: Imports may be handled by JavaScript -->
+  <!-- > Note: Imports may be handled by JavaScript -->
 
   <!-- ~ Icon -->
   <link rel="icon" type="image/png" href="icon.png" />
 
   <!-- ~ CSS -->
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="themes.css" />
+  <link rel="stylesheet" href="style.css" />
 
 </head>
 
-<body data-theme="">
+<body>
 
   <!-- ~ HTML -->
-  <div id="page">
+  <div id="page" style="display: none;">
 
-    <div id="grid">
+    <div id="float"></div>
 
+    <div id="header" style="display: none;"></div>
+
+    <div id="main">
+
+      <div id="sidebar">
+
+        <div class="top"></div>
+        <div class="middle"></div>
+        <div class="bottom"></div>
+
+      </div>
+
+      <div id="messenger">
+
+        <div class="top">
+          <span>Messenger</span>
+        </div>
+
+        <div class="middle">
+          <div class="message notice">Messages sent in this chat are not encrypted, click to hide this notice</div>
+        </div>
+
+        <div class="bottom">
+          <textarea id="textarea" rows="1" placeholder="Type here..."></textarea>
+          <svg id='button-send' class="icon" style="margin-bottom: 0.25rem;">
+            <use href="#send-horizontal"></use>
+          </svg>
+        </div>
+
+      </div>
+
+      <div id="content">
+        <div id="grid"></div>
+      </div>
 
     </div>
+
+    <div id="footer" style="display: none;"></div>
 
   </div>
   <!-- ? Note: HTML may be altered by JavaScript -->

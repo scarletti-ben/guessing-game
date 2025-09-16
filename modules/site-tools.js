@@ -9,20 +9,8 @@
  */
 
 // < ======================================================
-// < Declarations
+// < Functions: General
 // < ======================================================
-
-
-
-// < ======================================================
-// < Functions: Internal
-// < ======================================================
-
-
-
-// ~ ======================================================
-// ~ Functions: Exportable
-// ~ ======================================================
 
 /**
  * Decode a `Base64` string to bytes
@@ -39,6 +27,9 @@ function base64ToBytes(base64String) {
     return byteArray.buffer;
 }
 
+// const base64String = "SGVsbG8gV29ybGQ="
+// const bytes = base64ToBytes(base64String)
+
 /**
  * Encode bytes to a `Base64` string
  * 
@@ -54,6 +45,10 @@ function bytesToBase64(buffer) {
     return window.btoa(byteString);
 }
 
+// const bytes = base64ToBytes("SGVsbG8gV29ybGQ=")
+// const base64String = bytesToBase64(bytes)
+// constole.log(base64String)
+
 /**
  * Create an array of numbers from `0` to `n - 1`
  * 
@@ -64,6 +59,10 @@ function range(n) {
     return [...Array(n).keys()];
 }
 
+// for (const n of range(5)) {
+//     console.log(n)
+// }
+
 /**
  * Create an array of numbers from `0` to `n - 1`
  * 
@@ -73,6 +72,10 @@ function range(n) {
 function range_01(n) {
     return Array.from({ length: n }, (_, i) => i);
 }
+
+// for (const n of range(5)) {
+//     console.log(n)
+// }
 
 /**
  * Execute a function n times, passing current index to the function
@@ -88,6 +91,8 @@ function repeat(n, func) {
     }
 }
 
+// repeat(5, (i) => console.log(i))
+
 /** 
  * Get a random item from an array
  * 
@@ -99,6 +104,10 @@ function choice(array) {
     const index = Math.floor(Math.random() * array.length);
     return array[index];
 }
+
+// const options = ['one', 'two', 'thee']
+// const chosen = choice(options)
+// console.log(chosen)
 
 /** 
  * Create a `Promise` time delay
@@ -113,6 +122,10 @@ function delay(ms = 1000) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+// await delay(2000)
+
+// delay(4000).then(() => console.log('finished'))
+
 /** 
  * Select all text within an element
  * 
@@ -125,6 +138,9 @@ function selectAllText(element) {
     selection.removeAllRanges();
     selection.addRange(range);
 }
+
+// const element = document.getElementById('element');
+// selectAllText(element)
 
 /**
  * Reflow an element via attribute access
@@ -147,6 +163,10 @@ function serialise(value, indent = 2) {
     return JSON.stringify(value, null, indent);
 }
 
+// const dataObject = { one: 1, two: 2 }
+// const dataString = serialise(dataObject)
+// console.log(dataString)
+
 /**
  * Convert a serialised `JSON` string to a `JavaScript` value
  * 
@@ -156,6 +176,10 @@ function serialise(value, indent = 2) {
 function unserialise(str) {
     return JSON.parse(str);
 }
+
+// const dataString = `{ "one": 1, "two": 2 }`
+// const dataObject = unserialise(dataString)
+// console.log(dataObject)
 
 /**
  * Download text as a file
@@ -209,6 +233,9 @@ function downloadData(data, filename = 'data.json') {
     }, 1000);
 }
 
+// const data = { one: 1, two: 2 }
+// downloadData(data, 'data.json')
+
 /**
  * View serialisable data in a new tab
  * 
@@ -224,6 +251,20 @@ function viewData(data) {
         URL.revokeObjectURL(url);
     }, 1000);
 }
+
+// const data = { one: 1, two: 2 }
+// viewData(data)
+
+/**
+ * View link in a new tab
+ * 
+ * @param {string} url - The url for the link
+ */
+function viewLink(url) {
+    window.open(url, "_blank");
+}
+
+// viewLink('https://example.com/')
 
 /**
  * Remove an item from an array, in place
@@ -241,6 +282,9 @@ function remove(array, item) {
     }
     throw new Error(`UserError: item not in array`);
 }
+
+// const items = ['one', 'two', 'thee']
+// remove(items, 'two')
 
 /** 
  * Assert that a condition is truthy
@@ -260,6 +304,9 @@ function assert(condition, message = null) {
     throw new Error(error);
 }
 
+// const x = 99
+// assert(x < 5, 'Expected x to be less than 5')
+
 /**
  * Generate a random integer from `min` to `max` (both inclusive)
  * 
@@ -273,6 +320,9 @@ function randint(min, max) {
     return min + Math.floor(Math.random() * (max - min + 1));
 }
 
+// const n = randint(1, 6)
+// console.log(n)
+
 /**
  * Generate a random integer from `min` to `max` (both inclusive)
  * 
@@ -284,6 +334,9 @@ function randint_01(min, max) {
     return min + Math.floor(Math.random() * (max - min + 1));
 }
 
+// const n = randint_01(1, 6)
+// console.log(n)
+
 /**
  * Generate a random boolean
  * 
@@ -292,6 +345,38 @@ function randint_01(min, max) {
 function randbool() {
     return Math.random() > 0.5;
 }
+
+// const heads = randbool()
+// console.log(heads ? 'Heads' : 'Tails')
+
+// if (randbool()) {
+//     console.log('Success')
+// }
+
+/** 
+ * Create a seeded pseudo-random number generator function
+ * - Uses the lightweight `mulberry32` algorithm
+ * - Deterministic alternative to `Math.random()`
+ * 
+ * @param {number} seed - The seed used to create the pseudo-random number generator
+ * @returns {function(): number} A function that returns a pseudo-random number between 0 and 1
+ * @example
+ * const random = createPseudoRandomNumberGenerator(0)
+ * const value = random()
+ * console.log(value)
+ */
+function createPseudoRandomNumberGenerator(seed) {
+    return function () {
+        let temp = seed += 0x6D2B79F5;
+        temp = Math.imul(temp ^ temp >>> 15, temp | 1);
+        temp ^= temp + Math.imul(temp ^ temp >>> 7, temp | 61);
+        return ((temp ^ temp >>> 14) >>> 0) / 4294967296;
+    }
+}
+
+// const random = createPseudoRandomNumberGenerator(0);
+// const value = random();
+// console.log(value);
 
 /** 
  * Clamp a value between `min` and `max`
@@ -304,6 +389,10 @@ function randbool() {
 function clamp(value, min, max) {
     return Math.min(Math.max(value, min), max);
 }
+
+// let x = 18
+// x = clamp(x, 10, 15)
+// console.log(x)
 
 /**
  * Sort an array using a function, with optional reverse
@@ -321,6 +410,9 @@ function sort(array, func, reverse = false) {
     });
 }
 
+// const words = ['1', '12', '123']
+// sort(words, (word) => word.length)
+
 /** 
  * Shuffle an array using an unbiased Fisher–Yates shuffle
  * 
@@ -336,6 +428,10 @@ function shuffle(array) {
     }
 }
 
+// const array = ['one', 'two', 'thee']
+// shuffle(array)
+// console.log(array)
+
 /** 
  * Toggle class state of an element
  * 
@@ -347,6 +443,9 @@ function shuffle(array) {
 function toggleClass(element, name, force) {
     return element.classList.toggle(name, force);
 }
+
+// const element = document.getElementById('element')
+// toggleClass(element, 'hidden')
 
 /** 
  * Toggle state of a dataset attribute of an element
@@ -366,6 +465,9 @@ function toggleAttribute(element, name, force) {
     return newBool;
 }
 
+// const element = document.getElementById('element')
+// toggleAttribute(element, 'debugging')
+
 /** 
  * Toggle state of a dataset attribute of an element
  * 
@@ -378,6 +480,35 @@ function toggleAttribute_01(element, name) {
     dataset[name] = !current;
 }
 
+// const element = document.getElementById('element')
+// toggleAttribute_01(element, 'debugging')
+
+/** 
+ * Cycle dataset attribute of an element using an array of choices
+ * 
+ * @param {HTMLElement} element - The element
+ * @param {string} attribute - The dataset attribute to cycle the state of
+ * @param {string[]} choices - The choices to cycle through
+ * @returns {string} The final value of the dataset attribute
+ * @example
+ * 
+ */
+function cycleAttribute(element, attribute, choices) {
+    const currentValue = element.getAttribute(attribute);
+    const currentIndex = choices.indexOf(currentValue);
+    const newIndex = (currentIndex + 1 + choices.length) % choices.length;
+    const newValue = choices[newIndex];
+    element.setAttribute(attribute, newValue);
+    return newValue;
+}
+
+// const element = document.getElementById('element')
+// const attribute = 'number'
+// const choices =  ['one', 'two', 'three']
+// const value = 'one'
+// element.setAttribute(attribute, value)
+// cycleAttribute(element, attribute, choices)
+
 /** 
  * Set the value of a root variable (inline)
  * 
@@ -389,6 +520,10 @@ function toggleAttribute_01(element, name) {
 function setRootVariable(name, value) {
     document.documentElement.style.setProperty(`--${name}`, value);
 }
+
+// setRootVariable('u', '32px')
+
+// setRootVariable('background', 'red')
 
 /**
  * Flash an element by giving it a temporary green overlay
@@ -417,6 +552,9 @@ function flashGreen(element, duration = 400) {
     setTimeout(() => overlay.remove(), duration);
 }
 
+// const element = document.getElementById('element')
+// flashGreen(element, 400)
+
 /** 
  * Fetch text from a URL
  * 
@@ -435,6 +573,90 @@ async function fetchText(url) {
         throw new Error('Fetch error', { cause: error });
     }
 }
+
+// const text = await fetchText(`https://example.com/file.txt`)
+// console.log(text)
+
+/** 
+ * Fetch binary data from a URL as an `ArrayBuffer`
+ * 
+ * @param {string} url The URL with a binary response
+ * @returns {Promise<ArrayBuffer>} Promise of the binary data as an `ArrayBuffer`
+ * @throws For an unsuccessful fetch
+ */
+async function fetchBinary(url) {
+    try {
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`HTTP error: status ${response.status}`);
+        }
+        return await response.arrayBuffer();
+    } catch (error) {
+        throw new Error('Fetch error', { cause: error });
+    }
+}
+
+// const binary = fetchBinary(`https://example.com/file.png`)
+
+/** 
+ * Fetch binary data from a URL as a `Blob`
+ * 
+ * @param {string} url The URL with a binary response
+ * @returns {Promise<Blob>} Promise of the binary data as a `Blob`
+ * @throws For an unsuccessful fetch
+ */
+async function fetchBlob(url) {
+    try {
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`HTTP error: status ${response.status}`);
+        }
+        return await response.blob();
+    } catch (error) {
+        throw new Error('Fetch error', { cause: error });
+    }
+}
+
+// const binary = fetchBlob(`https://example.com/file.png`)
+
+/** 
+ * Fetch `CSV` from a URL, parsed to a `JavaScript` array
+ * 
+ * @param {string} url The URL of the `.csv` file
+ * @returns {Promise<any[]>} Promise of the parsed array
+ * @throws For an unsuccessful fetch
+ * @throws If there is an error when parsing
+ */
+async function fetchCSV(url) {
+    let text = await fetchText(url);
+    text = text.replace(/\r\n/g, "\n").trim();
+    const lines = text.split("\n");
+    return lines.map(line => line.split(","));
+}
+
+// const array = fetchCSV(`https://example.com/file.csv`)
+
+/** 
+ * Fetch `JSON` from a URL, parsed to a `JavaScript` object
+ * 
+ * @param {string} url The URL with a `.json` response
+ * @returns {Promise<any>} Promise of the parsed object
+ * @throws For an unsuccessful fetch
+ * @throws If there is an error when parsing to `JavaScript`
+ */
+async function fetchJSON(url) {
+    try {
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`HTTP error: status ${response.status}`);
+        }
+        return await response.json();
+    } catch (error) {
+        throw new Error('Fetch error', { cause: error });
+    }
+}
+
+// const obj = fetchJSON(`https://example.com/file.json`)
 
 /** 
  * Fetch `.svg` file from URL as an `<svg>` element
@@ -455,10 +677,12 @@ async function fetchSVGElement(url, hidden = true) {
     return svg;
 }
 
+// const svg = fetchSVGElement(`https://example.com/file.svg`)
+
 /** 
  * Create an `<svg>` element using symbol id from the DOM
  * 
- * @param {string} id The symbol id from the DOM
+ * @param {string} id The symbol id from the DOM (sans hash)
  * @returns {SVGElement} The `<svg>` element
  */
 function createSVGElement(id) {
@@ -467,6 +691,21 @@ function createSVGElement(id) {
     use.setAttributeNS('http://www.w3.org/1999/xlink', 'href', `#${id}`);
     svg.appendChild(use);
     return svg;
+}
+
+// const container = document.getElementById('container')
+// const svg = createSVGElement('test')
+// container.appendChild(svg)
+
+/** 
+ * Set `href` for the `<use>` tag within an `<svg>` element
+ * 
+ * @param {SVGElement} svg - The `<svg>` element 
+ * @param {string} id The new symbol id from the DOM (sans hash)
+ */
+async function setSVGReference(svg, id) {
+    const use = svg.querySelector('use');
+    use.setAttribute('href', `#${id}`);
 }
 
 /** 
@@ -480,6 +719,10 @@ function createDiv(styles = {}) {
     Object.assign(div.style, styles);
     return div;
 }
+
+// const container = document.getElementById('container')
+// const div = createDiv({ width: '32px' })
+// container.appendChild(div)
 
 /** 
  * Create a `<button>` element
@@ -496,6 +739,12 @@ function createButton(text, title, func) {
     button.onclick = func;
     return button;
 }
+
+// const container = document.getElementById('container')
+// const button = createButton('name', 'hover', () => {
+//     console.log('button clicked')
+// })
+// container.appendChild(button)
 
 /** 
  * Create a `<button>` element
@@ -546,6 +795,10 @@ function createDiv_01({ id = '', classes = [], styles = {} } = {}) {
     return div;
 }
 
+// const container = document.getElementById('container')
+// const div = createDiv_01({ id: 'test', classes: ['test'], styles: { width: '32px' } })
+// container.appendChild(div)
+
 /**
  * Parse `HTML` string to a DOM element
  * 
@@ -559,6 +812,11 @@ function parseToElement(html) {
     return element;
 }
 
+// const container = document.getElementById('container')
+// const html = `<div class='test'><span>hello</span></div>`
+// const element = parseToElement(html)
+// container.appendChild(element)
+
 /**
  * Create `<style>` element from `CSS` rules string
  * 
@@ -571,15 +829,21 @@ function createStyleElement(rules) {
     return style;
 }
 
+// const rules = `.test { background: purple; }`
+// const element = createStyleElement(rules)
+// document.head.appendChild(element);
+
 /**
  * Write a raw string to a local storage key
  * 
- * @param {string} value The string to write
  * @param {string} key The key to write to
+ * @param {string} value The string to write
  */
-function writeLocalStorageRaw(value, key) {
+function writeLocalStorageRaw(key, value) {
     window.localStorage.setItem(key, value);
 }
+
+// writeLocalStorageRaw('key', 'value')
 
 /**
  * Read a raw string from a local storage key
@@ -593,6 +857,9 @@ function readLocalStorageRaw(key) {
     if (value == null) throw new Error(`Key does not exist: ${key}`);
     return value;
 }
+
+// const value = readLocalStorageRaw('key')
+// console.log(value)
 
 /**
  * Format a `Date` object as a plain object
@@ -612,6 +879,10 @@ function dateToPlain(date) {
     }
 }
 
+// const date = new Date()
+// const dateObject = dateToPlain(date)
+// console.log(dateObject)
+
 /**
  * Format a `Date` object as a string `YYYY-MM-DD`
  * 
@@ -624,6 +895,10 @@ function dateToString(date) {
     const DD = String(date.getDate()).padStart(2, '0');
     return `${YYYY}-${MM}-${DD}`;
 }
+
+// const date = new Date()
+// const dateString = dateToString(date)
+// console.log(dateString)
 
 /**
  * Format a `Date` object as a string `YYYY-MM-DDTHH-mm`
@@ -639,6 +914,10 @@ function dateToString_01(date) {
     const mm = String(date.getMinutes()).padStart(2, '0');
     return `${YYYY}-${MM}-${DD}T${HH}-${mm}`;
 }
+
+// const date = new Date()
+// const dateString = dateToString_01(date)
+// console.log(dateString)
 
 /**
  * Format a `Date` object as a string `YYYY-MM-DDTHH-mm-SS`
@@ -656,6 +935,10 @@ function dateToString_02(date) {
     return `${YYYY}-${MM}-${DD}T${HH}-${mm}-${SS}`;
 }
 
+// const date = new Date()
+// const dateString = dateToString_02(date)
+// console.log(dateString)
+
 /** 
  * Assert that an argument is a non-empty string
  * 
@@ -667,6 +950,10 @@ function assertFilledString(arg) {
         throw new Error(`Expected non-empty string`);
     }
 }
+
+// assertFilledString('test')
+// assertFilledString('')
+// assertFilledString(5)
 
 /** 
  * Assert that an argument is a non-empty string
@@ -710,6 +997,43 @@ function find(selector, tagName) {
     return element;
 }
 
+// const div = find('#element', 'div')
+
+/** 
+ * Convert a string to title case
+ * 
+ * @param {string} str - The string to convert
+ * @returns {string} The title case string
+ */
+function toTitleCase(str) {
+    const pattern = /\w\S*/g;
+    return str.replace(
+        pattern,
+        text => text.charAt(0).toUpperCase() + text.substring(1).toLowerCase()
+    );
+}
+
+// const str = 'john smith'
+// const titleCase = toTitleCase(str)
+// console.log(titleCase)
+
+/** 
+ * Convert a string to title case
+ * 
+ * @param {string} str - The string to convert
+ * @returns {string} The title case string
+ */
+function toTitleCase_01(str) {
+    const pattern = /\b\w/g;
+    return str.replace(
+        pattern,
+        text => text.charAt(0).toUpperCase() + text.substring(1).toLowerCase()
+    );
+}
+
+const toTitleCase_02 = str => str.replace(/\w\S*/g, w => w[0].toUpperCase() + w.slice(1).toLowerCase());
+
+
 // < ======================================================
 // < Functions: Checks
 // < ======================================================
@@ -724,6 +1048,9 @@ function isBoolean(arg) {
     return typeof arg === 'boolean';
 }
 
+// const arg = true
+// const check = isBoolean(arg)
+
 /**
  * Check that an argument is a string
  * 
@@ -735,6 +1062,9 @@ function isString(arg) {
         typeof arg === 'string'
     );
 }
+
+// const arg = 'test'
+// const check = isString(arg)
 
 /**
  * Check that an argument is a non-empty string
@@ -749,6 +1079,9 @@ function isNonEmptyString(arg) {
     );
 }
 
+// const arg = 'test'
+// const check = isNonEmptyString(arg)
+
 /**
  * Check that an argument is an array
  * 
@@ -760,6 +1093,9 @@ function isArray(arg) {
         Array.isArray(arg)
     );
 }
+
+// const arg = [1, 2, 3]
+// const check = isArray(arg)
 
 /**
  * Check that an argument is a non-empty array
@@ -773,6 +1109,9 @@ function isNonEmptyArray(arg) {
         arg.length > 0
     );
 }
+
+// const arg = [1, 2, 3]
+// const check = isNonEmptyArray(arg)
 
 /**
  * Check that an argument is a plain object
@@ -788,6 +1127,9 @@ function isPlainObject(arg) {
     );
 }
 
+// const arg = { one: 1, two: 2 }
+// const check = isPlainObject(arg)
+
 /**
  * Check that an argument is a non-empty plain object
  * 
@@ -800,6 +1142,9 @@ function isNonEmptyPlainObject(arg) {
         Object.keys(arg).length > 0
     );
 }
+
+// const arg = { one: 1, two: 2 }
+// const check = isNonEmptyPlainObject(arg)
 
 // < ======================================================
 // < Functions: Assertions
@@ -818,6 +1163,9 @@ function assertBoolean(arg) {
     );
 }
 
+// const arg = true
+// assertBoolean(arg)
+
 /**
  * Assert that an argument is a string
  * 
@@ -830,6 +1178,8 @@ function assertString(arg) {
         `Expected a string`
     );
 }
+// const arg = 'test'
+// assertString(arg)
 
 /**
  * Assert that an argument is a non-empty string
@@ -844,6 +1194,9 @@ function assertNonEmptyString(arg) {
     );
 }
 
+// const arg = 'test'
+// assertNonEmptyString(arg)
+
 /**
  * Assert that an argument is an array
  * 
@@ -856,6 +1209,9 @@ function assertArray(arg) {
         `Expected an array`
     );
 }
+
+// const arg = [1, 2, 3]
+// assertArray(arg)
 
 /**
  * Assert that an argument is a non-empty array
@@ -870,6 +1226,9 @@ function assertIsNonEmptyArray(arg) {
     );
 }
 
+// const arg = [1, 2, 3]
+// assertIsNonEmptyArray(arg)
+
 /**
  * Assert that an argument is a plain object
  * 
@@ -882,6 +1241,9 @@ function assertIsPlainObject(arg) {
         `Expected a plain object`
     );
 }
+
+// const arg = { one: 1, two: 2 }
+// assertIsPlainObject(arg)
 
 /**
  * Assert that an argument is a non-empty plain object
@@ -896,8 +1258,11 @@ function assertIsNonEmptyPlainObject(arg) {
     );
 }
 
+// const arg = { one: 1, two: 2 }
+// assertIsNonEmptyPlainObject(arg)
+
 // < ======================================================
-// < Functions: Miscellaneous
+// < Functions: Other
 // < ======================================================
 
 /** 
@@ -913,6 +1278,8 @@ function setBodyKey(key, value) {
     document.body.dataset[key] = value;
 }
 
+// setBodyKey('theme', 'sunset')
+
 /**
  * Clear a record in-place
  * - Original references to the record remain intact
@@ -925,6 +1292,9 @@ function clearRecord(record) {
     }
 }
 
+// const record = { one: 1, two: 2 }
+// clearRecord(record)
+
 /**
  * Clear an array in-place
  * - Original references to the array remain intact
@@ -934,6 +1304,130 @@ function clearRecord(record) {
 function clearArray(array) {
     array.length = 0;
 }
+
+// const array = [1, 2, 3]
+// clearArray(array)
+
+/** 
+ * Get the names of all themes accessible to the DOM
+ * - Finds all theme names in the format `[data-theme="name"]`
+ * 
+ * @param {boolean} addDefault - Option to add default value of '' [true]
+ * @returns {Set<string>} The set of all accessible theme names
+ */
+function getThemes(addDefault = true) {
+
+    const pattern = /\[data-theme="([^"]+)"\]/g;
+    const themes = new Set();
+    for (const sheet of document.styleSheets) {
+        try {
+            if (!sheet.cssRules) continue;
+            for (const rule of sheet.cssRules) {
+                if (rule instanceof CSSStyleRule) {
+                    const matches = rule.selectorText.matchAll(pattern);
+                    for (const match of matches) {
+                        const theme = match[1];
+                        themes.add(theme);
+                    }
+                }
+            }
+        } catch (error) {
+            console.warn('Cannot access stylesheet rules:', sheet.href || 'inline style', error);
+            continue;
+        }
+    }
+    const output = [...themes];
+    if (addDefault) {
+        output.unshift('');
+    }
+    return output;
+
+}
+
+// const themes = getThemes()
+// console.log(themes)
+
+/**
+ * Get the file extension from a filename string
+ * 
+ * @param {string} filename - The filename string with extension
+ * @returns {string?} The file extension, or null
+ */
+function getExtension(filename) {
+    const parts = filename.split('.');
+    return parts.length > 1 ? parts.pop() : null;
+}
+
+// < ======================================================
+// < Classes: Miscellaneous
+// < ======================================================
+
+/** 
+ * Array wrapper for iterating forward or backward
+ * 
+ * @example
+ * const colours = ['red', 'green', 'blue']
+ * const cycle = new Cycle(colours)
+ * const colour = cycle.random()
+ * console.log(colour)
+ */
+class Cycle {
+
+    /** @type {any[]} The array of values to cycle */
+    values;
+
+    /** @type {any} The current value */
+    value;
+
+    /** 
+     * @param {any[]} values The array of values to cycle
+     */
+    constructor(values) {
+        this.values = values;
+        this.value = this.values[0];
+    }
+
+    /** 
+     * Switch to the next value
+     * 
+     * @returns {any} The value cycled to
+     */
+    next() {
+        let i = this.values.indexOf(this.value);
+        i = (i + 1) % this.values.length;
+        this.value = this.values[i];
+        return this.value;
+    }
+
+    /** 
+     * Switch to the previous value
+     * 
+     * @returns {any} The value cycled to
+     */
+    previous() {
+        let i = this.values.indexOf(this.value);
+        i = (i - 1 + this.values.length) % this.values.length;
+        this.value = this.values[i];
+        return this.value;
+    }
+
+    /** 
+     * Switch to a random value
+     * 
+     * @returns {any} The value cycled to
+     */
+    random() {
+        const i = Math.floor(Math.random() * this.values.length);
+        this.value = this.values[i];
+        return this.value;
+    }
+
+}
+
+// const array = [1, 2, 3]
+// const cycle = new Cycle(array)
+// const value = cycle.next()
+// console.log(value)
 
 // > ======================================================
 // > Exports
@@ -956,6 +1450,7 @@ export {
     range_01,
     repeat,
     choice,
+    cycleAttribute,
     delay,
     selectAllText,
     reflow,
@@ -965,6 +1460,7 @@ export {
     viewText,
     downloadData,
     viewData,
+    viewLink,
     remove,
     randint,
     randint_01,
@@ -978,6 +1474,10 @@ export {
     setRootVariable,
     flashGreen,
     fetchText,
+    fetchBinary,
+    fetchBlob,
+    fetchJSON,
+    fetchCSV,
     fetchSVGElement,
     createSVGElement,
     createDiv,
@@ -994,6 +1494,7 @@ export {
     dateToString_01,
     dateToString_02,
     getSearchParameters,
+    getExtension,
     find,
     isBoolean,
     isString,
@@ -1004,5 +1505,12 @@ export {
     isNonEmptyPlainObject,
     setBodyKey,
     clearArray,
-    clearRecord
+    clearRecord,
+    getThemes,
+    Cycle,
+    toTitleCase,
+    toTitleCase_01,
+    toTitleCase_02,
+    createPseudoRandomNumberGenerator,
+    setSVGReference
 }
