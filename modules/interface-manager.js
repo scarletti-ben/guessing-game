@@ -5,7 +5,7 @@
 import * as tools
     from "./site-tools.js";
 
-import { core, queries } from "./globals.js";
+import { state, queries } from "./state.js";
 
 // < ======================================================
 // < Functions
@@ -92,8 +92,42 @@ function createCell(url, row, col, { name = 'test', colour = 'green' } = {}) {
     return cell;
 }
 
-function initialiseUserInterface() {
-    styleGrid(core.rows, core.columns);
+/**
+ * Create a `<div class="cell">` element for a member and add to grid
+ * 
+ * @param {*} member - The member instance
+ * @param {number} row - The row of the grid
+ * @param {number} column - The column of the grid
+ * @returns {HTMLDivElement} The grid cell element
+ */
+function addMemberCell(member, row, column) {
+    const cell = createCell(member.thumbnail, row, column, {
+        name: member.surname,
+        colour: member.colour
+    });
+    cell.title = [
+        `Name: ${member.fullname}`,
+        `Party: ${member.party}`,
+        `Constituency: ${member.constituency}`,
+        `ID: ${member.id}`,
+        `Region: ${member.region}`
+    ].join("\n");
+    queries.grid.appendChild(cell);
+    return cell;
+}
+
+/** 
+ * WIP
+ */
+async function initialiseUserInterface() {
+
+    // Style the grid element according to current settings
+    styleGrid(state.settings.rows, state.settings.columns);
+
+    // Load the icon spritesheet into the DOM
+    const spritesheet = await tools.fetchSVGElement('./assets/svg/lucide.svg');
+    document.body.appendChild(spritesheet);
+
 }
 
 // > ======================================================
@@ -103,8 +137,9 @@ function initialiseUserInterface() {
 export {
     styleGrid,
     toggleDebugLines,
-    // initialiseUserInterface,
+    initialiseUserInterface,
     createPlaceholderProfileImage,
     createCell,
+    addMemberCell,
     createIcon
 }

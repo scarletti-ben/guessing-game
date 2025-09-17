@@ -1,19 +1,61 @@
 // < ======================================================
-// < Global Objects
+// < Functions: Internal
+// < ======================================================
+
+/** 
+ * Check to see if the user is on a mobile device
+ * 
+ * @returns {boolean} `true` if the user is on a mobile device
+ */
+function isMobile() {
+    const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+    if (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) return true;
+    if (/android/i.test(userAgent)) return true;
+    if ('ontouchstart' in window && Math.min(window.innerWidth, window.innerHeight) <= 800) return true;
+    return false;
+}
+
+// < ======================================================
+// < Declarations: Exportable
 // < ======================================================
 
 /**
- * Core object for the site
+ * State object for the site
  */
-const core = {
+const state = {
+
+    /** General site settings */
     settings: {
         columns: 6,
         rows: 3,
         room: 2,
     },
+
+    /** Boolean flags for the site */
     flags: {
-        debugging: false
+        debugging: false,
+        isMobile: false
+    },
+
+    /** Initialisation function for the site */
+    init() {
+
+        this.flags.isMobile = isMobile();
+
+        // Process curernt search parameters
+        const parameters = new URLSearchParams(window.location.search);
+        for (const [key, value] of parameters) {
+            if (!value) continue;
+            if (key === 'room') {
+                this.settings.room = Number(value);
+            }
+        }
+
+        // Ensure URL matches current room setting
+        window.history.pushState({}, '', `?room=${this.settings.room}`);
+
     }
+
 };
 
 /** 
@@ -27,12 +69,8 @@ const queries = {
     /** @type {HTMLDivElement} */
     float: document.getElementById('float'),
 
-    // < ========================
-
     /** @type {HTMLDivElement} */
     header: document.getElementById('header'),
-
-    // < ========================
 
     /** @type {HTMLDivElement} */
     main: document.getElementById('main'),
@@ -67,8 +105,6 @@ const queries = {
     /** @type {HTMLDivElement} */
     grid: document.getElementById('grid'),
 
-    // < ========================
-
     /** @type {HTMLDivElement} */
     footer: document.getElementById('footer'),
 
@@ -79,6 +115,6 @@ const queries = {
 // > ======================================================
 
 export {
-    core,
+    state,
     queries
 }

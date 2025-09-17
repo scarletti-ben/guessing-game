@@ -2,6 +2,33 @@
 // < Declarations
 // < ======================================================
 
+/**
+ * HTML template for setup error
+ */
+const setupError = /* HTML */`
+
+<div id="setup-error">
+  <h1>Error</h1>
+  <p>An error occurred when setting up the site</p>
+</div>
+
+<style>
+#setup-error {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+</style>
+
+`
+
+/**
+ * HTML template for mobile error
+ */
 const mobileError = /* HTML */`
 
 <div id="mobile-error">
@@ -12,6 +39,7 @@ const mobileError = /* HTML */`
 <style>
 #mobile-error {
   height: 100%;
+  width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -27,5 +55,6 @@ const mobileError = /* HTML */`
 // > ======================================================
 
 export {
-  mobileError
+  mobileError,
+  setupError
 }

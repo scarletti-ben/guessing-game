@@ -2,8 +2,8 @@
 // < Imports
 // < ======================================================
 
-import { core, queries } from "./globals.js";
-import { toggleDebugLines } from "./ui-manager.js";
+import { state, queries } from "./state.js";
+import { toggleDebugLines } from "./interface-manager.js";
 
 // < ======================================================
 // < Functions: Internal
@@ -46,7 +46,7 @@ function addMouseListeners() {
     document.addEventListener('click', (event) => {
         const target = event.target
         if (!target) return;
-        for (const [selector, handler] of handlers) {
+        for (const { selector, handler } of handlers) {
             const element = target.closest(selector);
             if (element) {
                 handler(element);

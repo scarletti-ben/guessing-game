@@ -1429,6 +1429,86 @@ class Cycle {
 // const value = cycle.next()
 // console.log(value)
 
+// < ======================================================
+// < Functions: WIP
+// < ======================================================
+
+/**
+ * WIP
+ */
+function buildUrl(base, parameters) {
+    const url = new URL(base);
+    Object.keys(parameters).forEach(key => {
+        url.searchParams.set(key, parameters[key]);
+    });
+    return url.toString();
+}
+
+/**
+ * WIP
+ */
+function setUrl(base, parameters) {
+    const url = buildUrl(base, parameters);
+    window.location.href = url;
+}
+
+/**
+ * WIP
+ */
+function autoResizeTextarea(textarea) {
+    textarea.style.height = 'auto';
+    textarea.style.height = textarea.scrollHeight + 'px';
+}
+
+/**
+ * WIP
+ */
+function scrollToBottom(element) {
+    element.scrollTo(0, element.scrollHeight);
+}
+
+/**
+ * WIP
+ */
+function copyCurrentUrlToClipboard() {
+    const url = window.location.href;
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url)
+            .then(() => console.log('Url copied:', url))
+            .catch(error => console.error('Failed to copy:', error));
+    } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = url;
+        textarea.style.display = 'none';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+            document.execCommand('copy');
+            console.log('Url copied:', url);
+        } catch (error) {
+            console.error('Failed to copy:', error);
+        }
+        document.body.removeChild(textarea);
+    }
+}
+
+/** 
+ * Shuffle an array using seeded Fisher–Yates shuffle
+ * 
+ * @param {Array} array - The array to shuffle
+ * @param {number} seed - The seed for the pseudo-random number generator
+ */
+function seededShuffle(array, seed) {
+    const random = createPseudoRandomNumberGenerator(seed);
+    let currentIndex = array.length;
+    while (currentIndex !== 0) {
+        let randomIndex = Math.floor(random() * currentIndex);
+        currentIndex--;
+        [array[currentIndex], array[randomIndex]] = [
+            array[randomIndex], array[currentIndex]];
+    }
+}
+
 // > ======================================================
 // > Exports
 // > ======================================================
@@ -1512,5 +1592,11 @@ export {
     toTitleCase_01,
     toTitleCase_02,
     createPseudoRandomNumberGenerator,
-    setSVGReference
+    setSVGReference,
+    seededShuffle,
+    autoResizeTextarea,
+    buildUrl,
+    setUrl,
+    scrollToBottom,
+    copyCurrentUrlToClipboard
 }
