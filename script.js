@@ -2,10 +2,23 @@
 // < Imports
 // < ======================================================
 
-import { 
-    core, 
+import {
+    core,
     queries
 } from "./modules/globals.js";
+
+import {
+    createIcon,
+    createCell,
+    createPlaceholderProfileImage,
+    styleGrid,
+    // initialiseUserInterface,
+    toggleDebugLines
+} from "./modules/ui-manager.js";
+
+import {
+    addDocumentListeners
+} from "./modules/listeners.js";
 
 import * as tools
     from "./modules/site-tools.js";
@@ -24,131 +37,6 @@ import * as templates
 // < ======================================================
 
 /** 
- * Toggle debug lines for the site via `debugging` class
- * 
- * @param {boolean} [force] Option to force state
- */
-function toggleDebugLines(force) {
-    document.body.classList.toggle('debugging', force);
-}
-
-/** 
- * Set the rows and columns of the #grid element
- * 
- * @param {number} rows - The number of rows in the grid
- * @param {number} columns - The number of columns in the grid
- */
-function styleGrid(rows, columns) {
-    queries.grid.style.cssText = `
-        grid-template-rows: repeat(${rows}, 1fr);
-        grid-template-columns: repeat(${columns}, 1fr);
-    `
-}
-
-/** 
- * Create the placeholder profile image element
- * 
- * @returns {HTMLImageElement} The `<img class='profile'>` element
- */
-function createPlaceholderProfileImage() {
-    const img = document.createElement('img');
-    img.src = './assets/jpg/profile.jpg';
-    img.classList.add('profile');
-    img.title = 'example@email.com';
-    img.addEventListener('click', () => console.log('placeholder image clicked'));
-    return img;
-}
-
-/** 
- * Create a cell element for the grid
- * 
- * @param {string} url - The url for the image
- * @param {number} row - The row of the grid
- * @param {number} col - The column of the grid
- * @param {Object} options - Configuration options
- * @param {string} options.name - The name for the cell ['test']
- * @param {string} options.colour  - The colour of the cell ['green']
- * @returns {HTMLDivElement} The grid cell element
- */
-function createCell(url, row, col, { name = 'test', colour = 'green' } = {}) {
-    const html = /* HTML */`
-
-      <div class="cell" data-row="${row}" data-col="${col}" style='border-color: ${colour};'>
-        <div class="card">
-          <img src="${url}" class="picture">
-          <div class="name">${name}</div>
-        </div>
-      </div>
-
-    `
-    const cell = tools.parseToElement(html.trim());
-    return cell;
-}
-
-/** 
- * Create an icon element `<svg class='icon'>`
- * 
- * @param {string} id The symbol id from the DOM
- * @param {Object} options - Optional parameters for the element
- * @param {string} [options.title] - Optional title for the element
- * @returns {SVGElement} The `<svg class='icon'>` element
- */
-function createIcon(id, { title } = {}) {
-    const icon = tools.createSVGElement(id);
-    icon.classList.add('icon');
-    if (title) {
-        const element = document.createElementNS("http://www.w3.org/2000/svg", "title");
-        element.textContent = title;
-        icon.appendChild(element);
-    }
-    return icon;
-}
-
-/** 
- * Create a message element `<div class='message'>`
- * 
- * @param {string} text - The text for the message
- * @param {string} flavour - The flavour of the message ['sent']
- * @returns {HTMLDivElement} The `<div class='message'>` element
- */
-function createMessage(text, flavour = 'sent') {
-    const message = document.createElement('div');
-    message.classList.add('message');
-    message.classList.add(flavour);
-    message.textContent = text;
-    return message;
-}
-
-/** 
- * Add all relevant event listeners to the document
- */
-function addDocumentListeners() {
-
-    // Add keydown listener to the document
-    document.addEventListener('keydown', (event) => {
-
-        // ~ Hotkey: Control + Alt + D
-        // > Action: Toggle a purple box shadow on all elements
-        if (event.ctrlKey && event.altKey && event.key === 'd') {
-            event.preventDefault();
-            toggleDebugLines();
-        };
-
-    });
-
-    // Add left-click listener to the document
-    document.addEventListener('click', (event) => {
-
-        // > Action: Toggle member eliminated state
-        const cell = event.target?.closest('.cell');
-        if (!cell) return;
-        cell.classList.toggle('eliminated');
-
-    })
-
-}
-
-/** 
  * Process the current URL search parameters and update `core`
  */
 function processCurrentSearchParameters() {
@@ -164,6 +52,21 @@ function processCurrentSearchParameters() {
 // ! ======================================================
 // ! Experimental
 // ! ======================================================
+
+/** 
+ * Create a message element `<div class='message'>`
+ * 
+ * @param {string} text - The text for the message
+ * @param {string} flavour - The flavour of the message ['sent']
+ * @returns {HTMLDivElement} The `<div class='message'>` element
+ */
+function createMessage(text, flavour = 'sent') {
+    const message = document.createElement('div');
+    message.classList.add('message');
+    message.classList.add(flavour);
+    message.textContent = text;
+    return message;
+}
 
 function test(user, database) {
     const text = queries.textarea.value.trim();
@@ -235,6 +138,21 @@ async function read(database, path) {
     return snapshot.val();
 }
 
+function createMemberCell(member, row, column) {
+    const cell = createCell(member.thumbnail, row, column, {
+        name: member.surname,
+        colour: member.colour
+    });
+    cell.title = [
+        `Name: ${member.fullname}`,
+        `Party: ${member.party}`,
+        `Constituency: ${member.constituency}`,
+        `ID: ${member.id}`,
+        `Region: ${member.region}`
+    ].join("\n");
+    return cell;
+}
+
 // ~ ======================================================
 // ~ Entry Point
 // ~ ======================================================
@@ -255,7 +173,7 @@ window.addEventListener('load', async () => {
     // Style the grid element according to current settings
     styleGrid(core.settings.rows, core.settings.columns);
 
-    // Add all relevant event listeners to the document
+    // Add relevant event listeners to the document
     addDocumentListeners();
 
     // Log in to the site and connect to the database
@@ -263,6 +181,7 @@ window.addEventListener('load', async () => {
     const database = firebase.getDatabase(app, firebase.databaseLink);
 
     {
+
         // Read the database stamp
         const stamp = await read(database, 'stamp');
         console.log(`Stamp: ${stamp}`);
@@ -327,13 +246,8 @@ window.addEventListener('load', async () => {
         queries.float.appendChild(icon);
         icon.addEventListener('click', () => {
             queries.sidebar.classList.toggle('hidden');
-            const use = icon.querySelector('use')
-            const current = use.getAttribute('href');
-            if (current === '#sidebar-close') {
-                use.setAttribute('href', '#sidebar-open');
-            } else {
-                use.setAttribute('href', '#sidebar-close');
-            }
+            const use = icon.querySelector('use');
+            tools.cycleAttribute(use, 'href', ['#sidebar-open', '#sidebar-close']);
         });
     }
 
@@ -389,17 +303,7 @@ window.addEventListener('load', async () => {
         for (const row of tools.range(core.settings.rows)) {
             for (const column of tools.range(core.settings.columns)) {
                 const member = members[i++];
-                const cell = createCell(member.thumbnail, row, column, {
-                    name: member.surname,
-                    colour: member.colour
-                });
-                cell.title = [
-                    `Name: ${member.fullname}`,
-                    `Party: ${member.party}`,
-                    `Constituency: ${member.constituency}`,
-                    `ID: ${member.id}`,
-                    `Region: ${member.region}`
-                ].join("\n");
+                const cell = createMemberCell(member, row, column);
                 queries.grid.appendChild(cell);
             }
         }
