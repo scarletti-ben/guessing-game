@@ -1474,7 +1474,10 @@ function copyCurrentUrlToClipboard() {
     const url = window.location.href;
     if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(url)
-            .then(() => console.log('Url copied:', url))
+            // .then(() => console.log('Url copied:', url))
+            .then(() => {
+                alert(`Link copied to clipboard: ${url}`);
+            })
             .catch(error => console.error('Failed to copy:', error));
     } else {
         const textarea = document.createElement('textarea');
@@ -1484,6 +1487,7 @@ function copyCurrentUrlToClipboard() {
         textarea.select();
         try {
             document.execCommand('copy');
+            alert(`Link copied to clipboard: ${url}`);
             console.log('Url copied:', url);
         } catch (error) {
             console.error('Failed to copy:', error);
